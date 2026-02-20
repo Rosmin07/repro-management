@@ -1,0 +1,71 @@
+<link rel="stylesheet" href="static/style.css">
+<div class="container">
+<h2>Place Order</h2>
+<script src="../constants.js"></script>
+<script>
+async function uploadToCloudinary(file) {
+    const CLOUDINARY_api_key= "447321254142477"
+const CLOUDINARY_api_secret= "**********"
+const CLOUDINARY_cloud_name= "dzed8nqs8"
+
+  const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_cloud_name}/upload`;
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', 'unsigned_preset'); // You must set up an unsigned preset in Cloudinary
+  const response = await fetch(url, {
+    method: 'POST',
+    body: formData
+  });
+  const data = await response.json();
+  return data.secure_url;
+}
+
+function handleOrder(event) {
+  event.preventDefault();
+  const fileInput = document.querySelector('input[name="file"]');
+  const file = fileInput.files[0];
+  const printType = document.querySelector('select[name="print_type"]').value;
+  const pages = document.querySelector('input[name="pages"]').value;
+  const timeSlot = document.querySelector('select[name="time_slot"]').value;
+  const sid = localStorage.getItem('logged_in_sid') || 'guest';
+
+  if (!file) {
+    alert('Please select a file.');
+    return;
+  }
+
+  uploadToCloudinary(file).then(url => {
+    const order = {
+      fileUrl: url,
+      printType,
+      pages,
+      timeSlot,
+      sid,
+      date: new Date().toISOString()
+    };
+    let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+    orders.push(order);
+    localStorage.setItem('orders', JSON.stringify(orders));
+    alert('Order placed! File uploaded.');
+    // window.location.href = 'myorders.html';
+  }).catch((e) => {
+    console.error('Upload error:', e);
+    alert('Upload failed.');
+  });
+}
+</script>
+<form onsubmit="handleOrder(event)">
+<input type="file" name="file">
+<select name="print_type">
+<option value="bw" selected>Black & White</option>
+<option value="colour">Colour</option>
+<option value="copy">Photocopy</option>
+</select>
+<input type="number" name="pages" placeholder="Pages">
+<select name="time_slot">
+<option value="1:30PM">Before 1:30 PM</option>
+<option value="3:30PM">Before 3:30 PM</option>
+</select>
+<button type="submit">Submit</button>
+</form>
+</div>

@@ -1,0 +1,28 @@
+<link rel="stylesheet" href="static/style.css">
+<div class="container">
+<h2>Login</h2>
+<script>
+function handleLogin(event) {
+  event.preventDefault();
+  const sid = document.getElementsByName('sid')[0].value;
+  const password = document.getElementsByName('password')[0].value;
+  const stored = localStorage.getItem('user_' + sid);
+  if (!stored) {
+    alert('User not found! Please register.');
+    return;
+  }
+  if (stored !== password) {
+    alert('Incorrect password!');
+    return;
+  }
+  localStorage.setItem('logged_in_sid', sid);
+  alert('Login successful!');
+  window.location.href = 'student.html';
+}
+</script>
+<form onsubmit="handleLogin(event)">
+  <input type="text" name="sid" placeholder="Student ID">
+  <input type="password" name="password" placeholder="Password">
+  <button type="submit">Login</button>
+</form>
+</div>

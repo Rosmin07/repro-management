@@ -1,0 +1,27 @@
+<link rel="stylesheet" href="static/style.css">
+<div class="container">
+<h2>Register</h2>
+<script>
+function handleRegister(event) {
+  event.preventDefault();
+  const sid = document.getElementsByName('sid')[0].value;
+  const password = document.getElementsByName('password')[0].value;
+  if (!sid || !password) {
+    alert('Please enter both Student ID and Password.');
+    return;
+  }
+  if (localStorage.getItem('user_' + sid)) {
+    alert('User already exists!');
+    return;
+  }
+  localStorage.setItem('user_' + sid, password);
+  alert('Registration successful! You can now login.');
+  window.location.href = 'login.html';
+}
+</script>
+<form onsubmit="handleRegister(event)">
+  <input type="text" name="sid" placeholder="Student ID">
+  <input type="password" name="password" placeholder="Password">
+  <button type="submit">Register</button>
+</form>
+</div>
